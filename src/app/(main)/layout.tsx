@@ -1,3 +1,5 @@
+'use client';
+
 import { MainNav } from '@/components/main-nav';
 import {
   SidebarProvider,
@@ -13,15 +15,32 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Rocket, User } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { currentUser } from '@/lib/data';
 import { Chatbot } from '@/components/chatbot';
+import { FirebaseClientProvider, useUser } from '@/firebase';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export default function MainLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const user = currentUser;
+function MainLayoutContent({ children }: { children: React.ReactNode }) {
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.replace('/login');
+    }
+  }, [isUserLoading, user, router]);
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <Rocket className="h-12 w-12 animate-pulse text-primary" />
+          <p className="text-muted-foreground">Loading your journey...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <SidebarProvider>
@@ -41,13 +60,13 @@ export default function MainLayout({
           <SidebarFooter>
             <div className="flex items-center gap-2 p-2">
               <Avatar className="h-9 w-9">
-                <AvatarImage src={user.avatarUrl} alt={`@${user.name}`} />
+                <AvatarImage src={user.photoURL ?? ''} alt={`@${user.displayName}`} />
                 <AvatarFallback>
-                  {user.name.charAt(0).toUpperCase()}
+                  {user.email?.charAt(0).toUpperCase() || <User />}
                 </AvatarFallback>
               </Avatar>
               <div className="flex flex-col">
-                <span className="text-sm font-medium">{user.name}</span>
+                <span className="text-sm font-medium">{user.displayName || 'User'}</span>
                 <span className="text-xs text-muted-foreground">{user.email}</span>
               </div>
             </div>
@@ -63,5 +82,18 @@ export default function MainLayout({
         <Chatbot />
       </div>
     </SidebarProvider>
+  );
+}
+
+
+export default function MainLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <FirebaseClientProvider>
+      <MainLayoutContent>{children}</MainLayoutContent>
+    </FirebaseClientProvider>
   );
 }
