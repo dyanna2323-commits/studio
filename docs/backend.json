@@ -1,0 +1,418 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user in the Mirecorrido application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "The user's username."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "avatar": {
+          "type": "string",
+          "description": "URL or path to the user's avatar image.",
+          "format": "uri"
+        },
+        "points": {
+          "type": "number",
+          "description": "The user's current points balance."
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email",
+        "points"
+      ]
+    },
+    "Challenge": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Challenge",
+      "type": "object",
+      "description": "Represents a challenge that users can accept and complete.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Challenge entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the challenge."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the challenge."
+        },
+        "points": {
+          "type": "number",
+          "description": "The number of points awarded for completing the challenge."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "points"
+      ]
+    },
+    "UserChallenge": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserChallenge",
+      "type": "object",
+      "description": "Represents a user's relationship to a challenge, tracking completion status.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserChallenge entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N UserChallenge)"
+        },
+        "challengeId": {
+          "type": "string",
+          "description": "Reference to Challenge. (Relationship: Challenge 1:N UserChallenge)"
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Indicates whether the user has completed the challenge."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "challengeId",
+        "completed"
+      ]
+    },
+    "Achievement": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Achievement",
+      "type": "object",
+      "description": "Represents an achievement that users can earn.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Achievement entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the achievement."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the achievement."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL or path to the achievement's image.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "imageUrl"
+      ]
+    },
+    "UserAchievement": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserAchievement",
+      "type": "object",
+      "description": "Represents a user's relationship to an achievement, indicating which achievements they have earned.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserAchievement entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N UserAchievement)"
+        },
+        "achievementId": {
+          "type": "string",
+          "description": "Reference to Achievement. (Relationship: Achievement 1:N UserAchievement)"
+        },
+        "dateEarned": {
+          "type": "string",
+          "description": "The date and time the user earned the achievement.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "achievementId",
+        "dateEarned"
+      ]
+    },
+    "Reward": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Reward",
+      "type": "object",
+      "description": "Represents a reward that users can redeem with their points.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Reward entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the reward."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the reward."
+        },
+        "cost": {
+          "type": "number",
+          "description": "The number of points required to redeem the reward."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL or path to the reward's image.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "cost",
+        "imageUrl"
+      ]
+    },
+    "Redemption": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Redemption",
+      "type": "object",
+      "description": "Represents a user's redemption of a reward.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Redemption entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Redemption)"
+        },
+        "rewardId": {
+          "type": "string",
+          "description": "Reference to Reward. (Relationship: Reward 1:N Redemption)"
+        },
+        "redemptionDate": {
+          "type": "string",
+          "description": "The date and time the reward was redeemed.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "rewardId",
+        "redemptionDate"
+      ]
+    },
+    "ChatMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatMessage",
+      "type": "object",
+      "description": "Represents a single message in the AI Chatbot conversation.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ChatMessage entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N ChatMessage). Null if the message is from the bot."
+        },
+        "message": {
+          "type": "string",
+          "description": "The content of the message."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The date and time the message was sent.",
+          "format": "date-time"
+        },
+        "isUser": {
+          "type": "boolean",
+          "description": "Indicates if the message comes from the User or the Bot."
+        }
+      },
+      "required": [
+        "id",
+        "message",
+        "timestamp"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Path-based ownership.  All documents in this collection are owned by the user with the corresponding userId.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/challenges/{challengeId}",
+        "definition": {
+          "entityName": "Challenge",
+          "schema": {
+            "$ref": "#/backend/entities/Challenge"
+          },
+          "description": "Stores challenge data.  No specific ownership, all documents in this collection share the same security requirements.",
+          "params": [
+            {
+              "name": "challengeId",
+              "description": "The unique identifier of the challenge."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/userChallenges/{userChallengeId}",
+        "definition": {
+          "entityName": "UserChallenge",
+          "schema": {
+            "$ref": "#/backend/entities/UserChallenge"
+          },
+          "description": "Stores user-specific challenge completion data. Path-based ownership. All documents in this subcollection are owned by the user with the corresponding userId.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "userChallengeId",
+              "description": "The unique identifier of the user challenge."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/achievements/{achievementId}",
+        "definition": {
+          "entityName": "Achievement",
+          "schema": {
+            "$ref": "#/backend/entities/Achievement"
+          },
+          "description": "Stores achievement data. No specific ownership, all documents in this collection share the same security requirements.",
+          "params": [
+            {
+              "name": "achievementId",
+              "description": "The unique identifier of the achievement."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/userAchievements/{userAchievementId}",
+        "definition": {
+          "entityName": "UserAchievement",
+          "schema": {
+            "$ref": "#/backend/entities/UserAchievement"
+          },
+          "description": "Stores user-specific achievement data. Path-based ownership. All documents in this subcollection are owned by the user with the corresponding userId.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "userAchievementId",
+              "description": "The unique identifier of the user achievement."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/rewards/{rewardId}",
+        "definition": {
+          "entityName": "Reward",
+          "schema": {
+            "$ref": "#/backend/entities/Reward"
+          },
+          "description": "Stores reward data. No specific ownership, all documents in this collection share the same security requirements.",
+          "params": [
+            {
+              "name": "rewardId",
+              "description": "The unique identifier of the reward."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/redemptions/{redemptionId}",
+        "definition": {
+          "entityName": "Redemption",
+          "schema": {
+            "$ref": "#/backend/entities/Redemption"
+          },
+          "description": "Stores user-specific reward redemption data. Path-based ownership. All documents in this subcollection are owned by the user with the corresponding userId.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "redemptionId",
+              "description": "The unique identifier of the redemption."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/chatMessages/{chatMessageId}",
+        "definition": {
+          "entityName": "ChatMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ChatMessage"
+          },
+          "description": "Stores user-specific chat messages. Path-based ownership. All documents in this subcollection are owned by the user with the corresponding userId.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "chatMessageId",
+              "description": "The unique identifier of the chat message."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the Mirecorrido application's features, including user authentication, challenge system, achievement tracking, reward redemption, leaderboard ranking, profile management, and an AI chatbot. The structure prioritizes authorization independence and facilitates secure list operations.\n\nAuthorization Independence:\nUser-owned data (UserChallenges, UserAchievements, Redemptions, ChatMessages) is stored under the `/users/{userId}` path, ensuring that access control is based on the user's ID. This eliminates the need for `get()` calls in security rules to check user ownership. The `User` documents themselves are also stored under `/users/{userId}`, ensuring path-based ownership.\n\nQAPs (Rules are not Filters):\nThe segregation of user-specific data into `/users/{userId}` subcollections allows for secure list operations. Security rules can efficiently filter data based on `request.auth.uid` without iterating through documents.\n\nThe structure leverages hierarchical paths for user-owned data and segregates data with different access needs into separate collections/subcollections, simplifying security rules and improving overall security posture."
+  }
+}
