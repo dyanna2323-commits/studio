@@ -9,19 +9,46 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { rewards, currentUser } from '@/lib/data';
 import { Coins, Gift } from 'lucide-react';
 import Image from 'next/image';
 import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useFirestore, useCollection, useUser, useDoc, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
 
 export default function RewardsPage() {
   const { toast } = useToast();
-  const [points, setPoints] = useState(currentUser.points);
+  const firestore = useFirestore();
+  const { user } = useUser();
+  
+  const userDocRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user]);
+  const { data: userData } = useDoc(userDocRef);
+
+  const [points, setPoints] = useState(userData?.points || 0);
+
+  useEffect(() => {
+    if (userData) {
+      setPoints(userData.points);
+    }
+  }, [userData]);
+
+  const rewardsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'rewards');
+  }, [firestore]);
+  const { data: rewards } = useCollection(rewardsQuery);
+
 
   const handleRedeem = (cost: number) => {
     if (points >= cost) {
-      setPoints(prev => prev - cost);
+      const newPoints = points - cost;
+      if (userDocRef) {
+        updateDocumentNonBlocking(userDocRef, { points: newPoints });
+      }
+      setPoints(newPoints);
       toast({
         title: 'Reward Redeemed!',
         description: `You've spent ${cost} points. Enjoy your reward!`,
@@ -59,7 +86,7 @@ export default function RewardsPage() {
         </Card>
       </header>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {rewards.map((reward) => (
+        {rewards?.map((reward) => (
           <Card key={reward.id} className="overflow-hidden">
             <div className="relative h-40 w-full">
               <Image
@@ -67,7 +94,7 @@ export default function RewardsPage() {
                 alt={reward.name}
                 fill
                 className="object-cover"
-                data-ai-hint={reward.imageHint}
+                data-ai-hint={reward.imageHint || "reward"}
               />
             </div>
             <CardHeader>

@@ -22,7 +22,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getBotResponse } from '@/app/actions';
 import { cn } from '@/lib/utils';
-import { currentUser } from '@/lib/data';
+import { useUser } from '@/firebase';
 
 type Message = {
   id: string;
@@ -42,6 +42,7 @@ export function Chatbot() {
   const [inputValue, setInputValue] = useState('');
   const [isSending, setIsSending] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const { user } = useUser();
 
   const scrollToBottom = () => {
     if (scrollAreaRef.current) {
@@ -138,8 +139,8 @@ export function Chatbot() {
                   </div>
                   {message.sender === 'user' && (
                     <Avatar className="h-8 w-8">
-                       <AvatarImage src={currentUser.avatarUrl} />
-                      <AvatarFallback>{currentUser.name.charAt(0)}</AvatarFallback>
+                       <AvatarImage src={user?.photoURL ?? undefined} />
+                      <AvatarFallback>{user?.displayName?.charAt(0) || user?.email?.charAt(0)}</AvatarFallback>
                     </Avatar>
                   )}
                 </div>

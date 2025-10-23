@@ -1,3 +1,4 @@
+'use client';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   Card,
@@ -6,22 +7,44 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { currentUser, users } from '@/lib/data';
-import { Badge } from '@/components/ui/badge';
+import { useUser, useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { EditProfileForm } from './edit-profile-form';
 import { Calendar, CheckCircle, Coins, Trophy } from 'lucide-react';
+import { collection, doc } from 'firebase/firestore';
 
 export default function ProfilePage() {
-  const user = currentUser;
-  const rank =
-    [...users]
-      .sort((a, b) => b.points - a.points)
-      .findIndex((u) => u.id === user.id) + 1;
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const userDocRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user]);
+  const { data: userData } = useDoc(userDocRef);
+
+  const usersCollectionRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'users');
+  }, [firestore]);
+  const { data: users } = useCollection(usersCollectionRef);
+
+  const userAchievementsRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return collection(firestore, `users/${user.uid}/userAchievements`);
+  }, [firestore, user]);
+  const { data: achievements } = useCollection(userAchievementsRef);
+
+
+  const rank = users
+    ? [...users]
+        .sort((a, b) => b.points - a.points)
+        .findIndex((u) => u.id === user?.uid) + 1
+    : 0;
 
   const profileStats = [
-    { label: 'Points', value: user.points.toLocaleString(), icon: Coins },
-    { label: 'Rank', value: `#${rank}`, icon: Trophy },
-    { label: 'Member Since', value: new Date(user.memberSince).toLocaleDateString(), icon: Calendar },
+    { label: 'Points', value: userData?.points?.toLocaleString() || 0, icon: Coins },
+    { label: 'Rank', value: rank ? `#${rank}`: '-', icon: Trophy },
+    { label: 'Member Since', value: user?.metadata.creationTime ? new Date(user.metadata.creationTime).toLocaleDateString() : '-', icon: Calendar },
   ];
 
   return (
@@ -30,14 +53,14 @@ export default function ProfilePage() {
         <CardContent className="p-6">
           <div className="flex flex-col items-center gap-6 text-center md:flex-row md:text-left">
             <Avatar className="h-24 w-24 border-4 border-primary/50">
-              <AvatarImage src={user.avatarUrl} alt={user.name} />
+              <AvatarImage src={user?.photoURL ?? undefined} alt={user?.displayName ?? ''} />
               <AvatarFallback className="text-3xl">
-                {user.name.charAt(0).toUpperCase()}
+                {user?.displayName?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase()}
               </AvatarFallback>
             </Avatar>
             <div className="flex-1 space-y-1">
-              <h1 className="text-3xl font-bold">{user.name}</h1>
-              <p className="text-muted-foreground">{user.email}</p>
+              <h1 className="text-3xl font-bold">{userData?.username || user?.displayName}</h1>
+              <p className="text-muted-foreground">{user?.email}</p>
               <div className="flex flex-wrap justify-center gap-4 pt-2 md:justify-start">
                 {profileStats.map(stat => (
                    <div key={stat.label} className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -60,9 +83,9 @@ export default function ProfilePage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {user.achievements.length > 0 ? (
+          {achievements && achievements.length > 0 ? (
             <ul className="space-y-4">
-              {user.achievements.map((achievement) => (
+              {achievements.map((achievement) => (
                 <li key={achievement.id} className="flex items-start gap-4 rounded-md border p-4">
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-500/10 text-green-500">
                     <CheckCircle className="h-6 w-6" />
@@ -73,7 +96,7 @@ export default function ProfilePage() {
                       {achievement.description}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Earned on {new Date(achievement.dateEarned).toLocaleDateString()}
+                      Earned on {new Date(achievement.dateEarned.toDate()).toLocaleDateString()}
                     </p>
                   </div>
                 </li>

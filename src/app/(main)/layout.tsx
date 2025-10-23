@@ -11,15 +11,13 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { UserNav } from '@/components/user-nav';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
-import { Rocket, User } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Chatbot } from '@/components/chatbot';
-import { FirebaseClientProvider, useUser } from '@/firebase';
+import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Rocket, User } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+
 
 function MainLayoutContent({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
@@ -92,8 +90,6 @@ export default function MainLayout({
   children: React.ReactNode;
 }) {
   return (
-    <FirebaseClientProvider>
-      <MainLayoutContent>{children}</MainLayoutContent>
-    </FirebaseClientProvider>
+    <MainLayoutContent>{children}</MainLayoutContent>
   );
 }

@@ -13,22 +13,37 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { currentUser } from '@/lib/data';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { Edit } from 'lucide-react';
+import { useUser, useFirestore, useDoc, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 export function EditProfileForm() {
   const { toast } = useToast();
+  const { user } = useUser();
+  const firestore = useFirestore();
   const [isOpen, setIsOpen] = useState(false);
+
+  const userDocRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user]);
+
+  const { data: userData } = useDoc(userDocRef);
+  const [name, setName] = useState(userData?.username || user?.displayName || '');
+  const [email, setEmail] = useState(user?.email || '');
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    toast({
-      title: 'Profile Updated',
-      description: 'Your changes have been saved successfully.',
-    });
-    setIsOpen(false);
+    if (userDocRef) {
+      updateDocumentNonBlocking(userDocRef, { username: name });
+      toast({
+        title: 'Profile Updated',
+        description: 'Your changes have been saved successfully.',
+      });
+      setIsOpen(false);
+    }
   };
 
   return (
@@ -53,7 +68,8 @@ export function EditProfileForm() {
               </Label>
               <Input
                 id="name"
-                defaultValue={currentUser.name}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
                 className="col-span-3"
               />
             </div>
@@ -64,7 +80,8 @@ export function EditProfileForm() {
               <Input
                 id="email"
                 type="email"
-                defaultValue={currentUser.email}
+                value={email}
+                disabled
                 className="col-span-3"
               />
             </div>

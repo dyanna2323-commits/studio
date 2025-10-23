@@ -1,3 +1,4 @@
+'use client';
 import {
   Table,
   TableBody,
@@ -7,12 +8,22 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { users, currentUser } from '@/lib/data';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { cn } from '@/lib/utils';
 import { Crown } from 'lucide-react';
+import { collection, orderBy, query } from 'firebase/firestore';
+import { useMemo } from 'react';
 
 export default function LeaderboardPage() {
-  const sortedUsers = [...users].sort((a, b) => b.points - a.points);
+  const { user: currentUser } = useUser();
+  const firestore = useFirestore();
+  
+  const usersQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'users'), orderBy('points', 'desc'));
+  }, [firestore]);
+
+  const { data: sortedUsers } = useCollection(usersQuery);
 
   return (
     <div className="space-y-6">
@@ -32,11 +43,11 @@ export default function LeaderboardPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {sortedUsers.map((user, index) => (
+            {sortedUsers?.map((user, index) => (
               <TableRow
                 key={user.id}
                 className={cn(
-                  user.id === currentUser.id && 'bg-primary/10 hover:bg-primary/20'
+                  user.id === currentUser?.uid && 'bg-primary/10 hover:bg-primary/20'
                 )}
               >
                 <TableCell className="text-center font-medium">
@@ -48,16 +59,16 @@ export default function LeaderboardPage() {
                 <TableCell>
                   <div className="flex items-center gap-3">
                     <Avatar className="h-10 w-10">
-                      <AvatarImage src={user.avatarUrl} alt={user.name} />
+                      <AvatarImage src={user.avatar} alt={user.username} />
                       <AvatarFallback>
-                        {user.name.charAt(0).toUpperCase()}
+                        {user.username?.charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     <div>
-                      <p className="font-medium">{user.name}</p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="font-medium">{user.username}</p>
+                      {/* <p className="text-sm text-muted-foreground">
                         Joined {new Date(user.memberSince).toLocaleDateString()}
-                      </p>
+                      </p> */}
                     </div>
                   </div>
                 </TableCell>
